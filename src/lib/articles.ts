@@ -168,6 +168,13 @@ function validateArticleSeries(articles: ArticleWithSlug[]) {
       throw new Error(`Duplicate article series slug "${series.slug}"`)
     }
 
+    // Series slugs are used as sort group keys alongside standalone article slugs.
+    if (knownArticleSlugs.has(series.slug)) {
+      throw new Error(
+        `Invalid article series slug "${series.slug}": conflicts with an article slug`,
+      )
+    }
+
     if (!series.title.trim() || !series.description.trim()) {
       throw new Error(
         `Invalid article series "${series.slug}": title and description must be non-empty`,
@@ -247,7 +254,39 @@ export const getAllArticles = cache(async () => {
   let articles = await Promise.all(articleFilenames.map(importArticle))
   validateArticleSeries(articles)
 
-  return articles.sort((a, z) => z.createdAt.localeCompare(a.createdAt))
+  let seriesPositions = new Map(
+    articleSeries.flatMap((series) =>
+      series.articleSlugs.map(
+        (slug, index) => [slug, { seriesSlug: series.slug, index }] as const,
+      ),
+    ),
+  )
+
+  return articles.sort((a, z) => {
+    let dateOrder = z.createdAt.localeCompare(a.createdAt)
+
+    if (dateOrder !== 0) {
+      return dateOrder
+    }
+
+    let aPosition = seriesPositions.get(a.slug)
+    let zPosition = seriesPositions.get(z.slug)
+
+    // Same series: later parts first.
+    if (
+      aPosition &&
+      zPosition &&
+      aPosition.seriesSlug === zPosition.seriesSlug
+    ) {
+      return zPosition.index - aPosition.index
+    }
+
+    // Different series or standalone: compare group keys to keep series entries contiguous.
+    // Group keys are unique across series and articles (see validateArticleSeries).
+    return (aPosition?.seriesSlug ?? a.slug).localeCompare(
+      zPosition?.seriesSlug ?? z.slug,
+    )
+  })
 })
 
 export const getAllArticleSeries = cache(
