@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
@@ -11,6 +11,7 @@ import {
 import clsx from 'clsx'
 
 import { AppContext } from '@/app/providers'
+import { ArticleTableOfContents } from '@/components/ArticleTableOfContents'
 import { Container } from '@/components/Container'
 import { Prose } from '@/components/Prose'
 import { SeriesFlag } from '@/components/SeriesFlag'
@@ -30,6 +31,7 @@ export function ArticleLayout({
   let { previousPathname } = useContext(AppContext)
   let pathname = usePathname()
   let slug = pathname.split('/').filter(Boolean).pop() ?? ''
+  const contentRef = useRef<HTMLDivElement>(null)
 
   let language = article.language ?? 'en'
   // useState + useEffect ensures window is only accessed after hydration on the client.
@@ -53,7 +55,7 @@ export function ArticleLayout({
   return (
     <Container className="mt-16 lg:mt-32">
       <div className="xl:relative">
-        <div className="mx-auto max-w-2xl">
+        <div className="mx-auto max-w-2xl xl:max-w-none">
           {previousPathname && (
             <button
               type="button"
@@ -67,8 +69,8 @@ export function ArticleLayout({
               />
             </button>
           )}
-          <article lang={language}>
-            <header className="flex flex-col">
+          <article lang={language} className="article-layout">
+            <header className="flex min-w-0 flex-col xl:col-start-1">
               {/* Display title */}
               <h1 className="mt-6 text-4xl font-bold tracking-tight text-zinc-800 sm:text-5xl dark:text-zinc-100">
                 {article.title}
@@ -173,8 +175,19 @@ export function ArticleLayout({
               )}
             </header>
 
+            <ArticleTableOfContents
+              key={pathname}
+              contentRef={contentRef}
+              language={language}
+            />
+
             {/* Display the article content */}
-            <Prose className="mt-12" lang={language} data-mdx-content>
+            <Prose
+              ref={contentRef}
+              className="mt-12 min-w-0 xl:col-start-1"
+              lang={language}
+              data-mdx-content
+            >
               {children}
             </Prose>
 
@@ -183,7 +196,7 @@ export function ArticleLayout({
               (seriesContext.previousSlug || seriesContext.nextSlug) && (
                 <nav
                   aria-label={`More articles in ${seriesContext.series.title}`}
-                  className="mt-12 flex justify-between gap-4 border-t border-zinc-100 pt-8 dark:border-zinc-700/40"
+                  className="mt-12 flex justify-between gap-4 border-t border-zinc-100 pt-8 xl:col-start-1 dark:border-zinc-700/40"
                 >
                   {seriesContext.previousSlug ? (
                     <Link

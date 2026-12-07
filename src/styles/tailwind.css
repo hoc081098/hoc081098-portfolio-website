@@ -6,6 +6,27 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@layer components {
+  [data-mdx-content] :is(h2, h3)[id] {
+    scroll-margin-top: 6rem;
+  }
+
+  @media (width >= 80rem) {
+    .article-layout {
+      margin-inline: auto;
+      max-width: 42rem;
+    }
+
+    .article-layout:has([data-mdx-content] :is(h2, h3)[id]:not(:empty)) {
+      display: grid;
+      grid-template-columns: minmax(0, 42rem) minmax(0, 1fr);
+      column-gap: 2.5rem;
+      margin-inline: 3.5rem 0;
+      max-width: none;
+    }
+  }
+}
+
 @theme {
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.5rem;
