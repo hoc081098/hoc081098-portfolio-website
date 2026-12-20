@@ -1,3 +1,4 @@
+import { pageAlternates } from '@/data/metadata'
 import { Card } from '@/components/Card'
 import { Section } from '@/components/Section'
 import { SimpleLayout } from '@/components/SimpleLayout'
@@ -35,6 +36,7 @@ function Tool({
 }
 
 export const metadata = {
+  alternates: pageAlternates('/uses'),
   title: 'Uses',
   description: 'Software I use, gadgets I love, and other things I recommend.',
 }
@@ -85,7 +87,7 @@ export default function Uses() {
         <ToolsSection title="Design">
           <Tool title="Figma" href="https://www.figma.com/">
             My go-to for reviewing UI designs and collaborating with designers.
-            It's also useful for quickly mocking up layouts before implementing
+            It&apos;s also useful for quickly mocking up layouts before implementing
             them in code.
           </Tool>
         </ToolsSection>

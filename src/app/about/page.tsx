@@ -1,3 +1,4 @@
+import { pageAlternates } from '@/data/metadata'
 import { type Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -36,6 +37,7 @@ function SocialLink({
 }
 
 export const metadata: Metadata = {
+  alternates: pageAlternates('/about'),
   title: 'About',
   description: profileData.aboutMetadataDescription,
 }
@@ -59,11 +61,11 @@ export default function About() {
         </div>
         <div className="lg:order-first lg:row-span-2">
           <h1 className="text-4xl font-bold tracking-tight text-zinc-800 sm:text-5xl dark:text-zinc-100">
-            I'm Petrus Nguyễn Thái Học — hoc081098
+            I&apos;m Petrus Nguyễn Thái Học — hoc081098
           </h1>
           <div className="mt-6 space-y-7 text-base text-zinc-600 dark:text-zinc-400">
             <p>
-              I'm {profileData.displayName} ({profileData.handle}), a{' '}
+              I&apos;m {profileData.displayName} ({profileData.handle}), a{' '}
               {profileData.role} based in Da Nang, Vietnam, with 7+ years of
               experience building applications and open-source libraries across
               Android, Kotlin Multiplatform, Compose Multiplatform, and Flutter.
@@ -81,7 +83,7 @@ export default function About() {
               memory use, or API design.
             </p>
             <p>
-              I'm an RxDart maintainer, open-source contributor, technical
+              I&apos;m an RxDart maintainer, open-source contributor, technical
               writer, and co-founder of RxMobileTeam. My backend work focuses on
               .NET, Domain-Driven Design, Clean Architecture, PostgreSQL, and
               distributed data systems while mobile and Kotlin engineering

@@ -1,4 +1,5 @@
 import { ArticleLayout } from '@/components/ArticleLayout'
+import { pageAlternates } from '@/data/metadata'
 
 export const article = {
   author: 'hoc081098',
@@ -21,6 +22,7 @@ export const article = {
 }
 
 export const metadata = {
+  alternates: pageAlternates('/articles/rate-limiting-strategies'),
   title: article.title,
   description: article.description,
   keywords: article.tags,

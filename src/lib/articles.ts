@@ -181,6 +181,12 @@ function validateArticleSeries(articles: ArticleWithSlug[]) {
       )
     }
 
+    if (!isValidInstant(series.lastUpdatedAt)) {
+      throw new Error(
+        `Invalid article series "${series.slug}": lastUpdatedAt must be a valid UTC instant`,
+      )
+    }
+
     let theme = (
       series as {
         theme?: Partial<ArticleSeries['theme']>

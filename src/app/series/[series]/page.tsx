@@ -6,6 +6,7 @@ import { Card } from '@/components/Card'
 import { SeriesCard } from '@/components/SeriesCard'
 import { SeriesHeaderAccent } from '@/components/SeriesHeaderAccent'
 import { SimpleLayout } from '@/components/SimpleLayout'
+import { pageAlternates } from '@/data/metadata'
 import { getAllArticleSeries, getArticlesBySeries } from '@/lib/articles'
 import { formatDate } from '@/lib/formatDate'
 import { getArticleSeriesBySlug } from '@/lib/series'
@@ -15,6 +16,8 @@ type SeriesPageProps = {
     series: string
   }
 }
+
+export const dynamicParams = false
 
 export async function generateStaticParams() {
   let series = await getAllArticleSeries()
@@ -36,9 +39,7 @@ export function generateMetadata({ params }: SeriesPageProps): Metadata {
   return {
     title: series.title,
     description: series.description,
-    alternates: {
-      canonical: `/series/${series.slug}`,
-    },
+    alternates: pageAlternates(`/series/${series.slug}`),
     ...(series.cover && {
       openGraph: {
         type: 'website',

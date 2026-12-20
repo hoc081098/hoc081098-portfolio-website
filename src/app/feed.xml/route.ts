@@ -1,11 +1,10 @@
 import assert from 'assert'
 import * as cheerio from 'cheerio'
 import { Feed } from 'feed'
+import { siteUrl, siteUrlFor } from '@/lib/site-url'
 
 export async function GET(req: Request) {
-  let siteUrl = process.env.NEXT_PUBLIC_SITE_URL
-
-  if (!siteUrl) {
+  if (!process.env.NEXT_PUBLIC_SITE_URL) {
     throw Error('Missing NEXT_PUBLIC_SITE_URL environment variable')
   }
 
@@ -21,11 +20,11 @@ export async function GET(req: Request) {
     author,
     id: siteUrl,
     link: siteUrl,
-    image: `${siteUrl}/favicon.ico`,
-    favicon: `${siteUrl}/favicon.ico`,
+    image: siteUrlFor('/favicon.ico'),
+    favicon: siteUrlFor('/favicon.ico'),
     copyright: `All rights reserved ${new Date().getFullYear()}`,
     feedLinks: {
-      rss2: `${siteUrl}/feed.xml`,
+      rss2: siteUrlFor('/feed.xml'),
     },
   })
 
@@ -40,7 +39,7 @@ export async function GET(req: Request) {
     let html = await (await fetch(url)).text()
     let $ = cheerio.load(html)
 
-    let publicUrl = `${siteUrl}/articles/${id}`
+    let publicUrl = siteUrlFor(`/articles/${id}`)
     let article = $('article').first()
     let title = article.find('h1').first().text()
     let createdAt = article

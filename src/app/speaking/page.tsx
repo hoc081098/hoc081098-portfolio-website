@@ -4,6 +4,7 @@ import { SimpleLayout } from '@/components/SimpleLayout'
 
 export const metadata: Metadata = {
   title: 'Speaking',
+  robots: { index: false, follow: true },
   description:
     "I haven't given public talks yet, but I actively share knowledge through technical writing on Medium and open-source contributions on GitHub.",
 }

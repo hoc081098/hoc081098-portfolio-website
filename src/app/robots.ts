@@ -1,4 +1,5 @@
 import { type MetadataRoute } from 'next'
+import { siteUrlFor } from '@/lib/site-url'
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -12,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
       },
     ],
-    sitemap: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://portfolio.hoc081098.dev'}/sitemap.xml`,
+    sitemap: siteUrlFor('/sitemap.xml'),
   }
 }
 

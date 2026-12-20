@@ -1,4 +1,5 @@
 import { ArticleLayout } from '@/components/ArticleLayout'
+import { pageAlternates } from '@/data/metadata'
 import imgSync01 from '@/images/articles/rx-subject-sync/rxswift_sync_01.png'
 import imgSync02 from '@/images/articles/rx-subject-sync/rxswift_sync_02.png'
 import imgSync03 from '@/images/articles/rx-subject-sync/rxswift_sync_03.png'
@@ -32,6 +33,7 @@ export const article = {
 }
 
 export const metadata = {
+  alternates: pageAlternates('/articles/rx-subject-sync'),
   title: article.title,
   description: article.description,
   keywords: article.tags,

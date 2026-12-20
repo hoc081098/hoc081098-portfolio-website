@@ -10,6 +10,7 @@ import { HomeProofStrip } from '@/components/HomeProofStrip'
 import { socialIconsMap } from '@/components/icons'
 import { resumeUrl } from '@/data/common'
 import { profileData } from '@/data/profile-data'
+import { pageAlternates } from '@/data/metadata'
 import { socialData, socialDataMap } from '@/data/social-data'
 import { workData, type WorkDate, type WorkExperience } from '@/data/work-data'
 import {
@@ -243,6 +244,10 @@ function Photos() {
       </div>
     </ContainerOuter>
   )
+}
+
+export const metadata = {
+  alternates: pageAlternates('/'),
 }
 
 export default async function Home() {

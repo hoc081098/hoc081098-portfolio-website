@@ -11,6 +11,7 @@ v4, and MDX for blog articles. Deployed on Vercel.
 pnpm dev       # Start dev server (uses pnpm, not npm/yarn)
 pnpm build     # Production build
 pnpm lint      # ESLint via next lint
+pnpm test:seo  # HTTP regression tests against a running production build
 ```
 
 **Required env var:** `NEXT_PUBLIC_SITE_URL` — must be set for the RSS feed (`/feed.xml`) to work.
@@ -43,6 +44,7 @@ src/
 
 ```mdx
 import { ArticleLayout } from '@/components/ArticleLayout'
+import { pageAlternates } from '@/data/metadata'
 
 export const article = {
   author: 'hoc081098',
@@ -55,6 +57,7 @@ export const article = {
 }
 
 export const metadata = {
+  alternates: pageAlternates('/articles/<slug>'),
   title: article.title,
   description: article.description,
   keywords: article.tags,
@@ -121,6 +124,7 @@ Apply these rules when drafting, importing, editing, or reviewing a technical ar
 ## Article Series
 
 - Define ordered, one-level series in `src/data/article-series.ts`; article URLs remain flat at `/articles/<slug>`.
+- Update the series `lastUpdatedAt` when its title, description, or article order changes.
 - `articleSlugs` order defines Part 1, Part 2, and so on. Every slug must match an existing article, and an article may
   appear in at most one series.
 - Series are exposed at `/series` and `/series/<series-slug>`. Articles in a series automatically render the series

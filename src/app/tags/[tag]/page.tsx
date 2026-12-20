@@ -16,6 +16,8 @@ type TagPageProps = {
   }
 }
 
+export const dynamicParams = false
+
 function ArticleCard({ article }: { article: ArticleWithSlug }) {
   return (
     <Card as="article">
@@ -54,6 +56,8 @@ export async function generateMetadata({
   return {
     title: `Articles tagged ${tag.name}`,
     description: `Technical articles tagged ${tag.name}.`,
+    // Tag pages currently serve as article filters.
+    robots: { index: false, follow: true },
   }
 }
 

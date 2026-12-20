@@ -1,4 +1,5 @@
 import { ArticleLayout } from '@/components/ArticleLayout'
+import { pageAlternates } from '@/data/metadata'
 import articleDiagram from './03.aggregate-transactional-consistency-boundary.png'
 
 export const article = {
@@ -22,6 +23,7 @@ export const article = {
 }
 
 export const metadata = {
+  alternates: pageAlternates('/articles/ddd-aggregate-transactional-consistency-boundary'),
   title: article.title,
   description: article.description,
   keywords: article.tags,

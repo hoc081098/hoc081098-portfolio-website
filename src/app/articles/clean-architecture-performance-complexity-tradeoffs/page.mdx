@@ -1,4 +1,5 @@
 import { ArticleLayout } from '@/components/ArticleLayout'
+import { pageAlternates } from '@/data/metadata'
 import cleanArchitectureBackendImage from './clean-architecture-backend.png'
 import articleOgImage from './open-graph.png'
 import articleSummaryImage from './summary.png'
@@ -25,6 +26,7 @@ export const article = {
 }
 
 export const metadata = {
+  alternates: pageAlternates('/articles/clean-architecture-performance-complexity-tradeoffs'),
   title: article.title,
   description: article.description,
   keywords: article.tags,

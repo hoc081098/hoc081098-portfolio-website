@@ -5,9 +5,24 @@ import {
   getArticlesBySeries,
   type Instant,
 } from '@/lib/articles'
+import { siteUrlFor } from '@/lib/site-url'
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://portfolio.hoc081098.dev'
+// Update these dates when the primary page content or its curated links change.
+// Initial values come from the last meaningful content changes in Git history.
+const pageUpdatedAt = {
+  home: '2026-08-11T09:42:10Z',
+  about: '2026-08-12T15:43:18Z',
+  articles: '2026-08-06T09:02:59Z',
+  projects: '2026-08-09T18:26:42Z',
+  uses: '2026-07-26T19:02:43Z',
+} satisfies Record<string, Instant>
+
+function latestUpdate(updates: Instant[]): Instant {
+  return updates.reduce(
+    (latest, update) => (update > latest ? update : latest),
+    '1970-01-01T00:00:00Z',
+  )
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [articles, series] = await Promise.all([
@@ -15,32 +30,33 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getAllArticleSeries(),
   ])
 
-  const epoch: Instant = '1970-01-01T00:00:00Z'
-  const latestArticleUpdate: Instant = articles.reduce(
-    (latest, article) =>
-      article.lastUpdatedAt > latest ? article.lastUpdatedAt : latest,
-    epoch,
-  )
+  const articleUpdates = articles.map((article) => article.lastUpdatedAt)
+  const homeLastModified = latestUpdate([
+    pageUpdatedAt.home,
+    ...articleUpdates.slice(0, 4),
+  ])
+  const articleIndexLastModified = latestUpdate([
+    pageUpdatedAt.articles,
+    ...articleUpdates,
+  ])
 
   const articleUrls: MetadataRoute.Sitemap = articles.map((article) => ({
-    url: `${BASE_URL}/articles/${article.slug}`,
+    url: siteUrlFor(`/articles/${article.slug}`),
     lastModified: new Date(article.lastUpdatedAt),
     changeFrequency: 'monthly',
     priority: 0.8,
   }))
 
-  const seriesUrls: MetadataRoute.Sitemap = await Promise.all(
+  const seriesUrls = await Promise.all(
     series.map(async (s) => {
-      // Find the last updated article in the series to determine the lastModified.
       let seriesArticles = await getArticlesBySeries(s.slug)
-      let lastUpdatedAt: Instant = seriesArticles.reduce(
-        (latest, article) =>
-          article.lastUpdatedAt > latest ? article.lastUpdatedAt : latest,
-        epoch,
-      )
+      let lastUpdatedAt = latestUpdate([
+        s.lastUpdatedAt,
+        ...seriesArticles.map((article) => article.lastUpdatedAt),
+      ])
 
       return {
-        url: `${BASE_URL}/series/${s.slug}`,
+        url: siteUrlFor(`/series/${s.slug}`),
         lastModified: new Date(lastUpdatedAt),
         changeFrequency: 'monthly' as const,
         priority: 0.7,
@@ -50,32 +66,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     {
-      url: BASE_URL,
-      lastModified: new Date('2025-05-03'),
+      url: siteUrlFor('/'),
+      lastModified: new Date(homeLastModified),
       changeFrequency: 'monthly',
       priority: 1,
     },
     {
-      url: `${BASE_URL}/about`,
-      lastModified: new Date('2025-05-03'),
+      url: siteUrlFor('/about'),
+      lastModified: new Date(pageUpdatedAt.about),
       changeFrequency: 'monthly',
       priority: 0.9,
     },
     {
-      url: `${BASE_URL}/articles`,
-      lastModified: new Date(latestArticleUpdate),
+      url: siteUrlFor('/articles'),
+      lastModified: new Date(articleIndexLastModified),
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
-      url: `${BASE_URL}/projects`,
-      lastModified: new Date('2025-05-03'),
+      url: siteUrlFor('/projects'),
+      lastModified: new Date(pageUpdatedAt.projects),
       changeFrequency: 'monthly',
       priority: 0.7,
     },
     {
-      url: `${BASE_URL}/uses`,
-      lastModified: new Date('2025-05-03'),
+      url: siteUrlFor('/uses'),
+      lastModified: new Date(pageUpdatedAt.uses),
       changeFrequency: 'monthly',
       priority: 0.5,
     },
@@ -83,8 +99,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(series.length > 0
       ? [
           {
-            url: `${BASE_URL}/series`,
-            lastModified: new Date(latestArticleUpdate),
+            url: siteUrlFor('/series'),
+            lastModified: new Date(
+              Math.max(
+                ...seriesUrls.map((item) => item.lastModified.getTime()),
+              ),
+            ),
             changeFrequency: 'monthly' as const,
             priority: 0.7,
           },

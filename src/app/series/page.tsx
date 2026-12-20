@@ -1,3 +1,4 @@
+import { pageAlternates } from '@/data/metadata'
 import { type Metadata } from 'next'
 
 import { Card } from '@/components/Card'
@@ -6,6 +7,7 @@ import { SimpleLayout } from '@/components/SimpleLayout'
 import { getAllArticleSeries } from '@/lib/articles'
 
 export const metadata: Metadata = {
+  alternates: pageAlternates('/series'),
   title: 'Article series',
   description: 'Ordered series of technical articles on software engineering.',
 }

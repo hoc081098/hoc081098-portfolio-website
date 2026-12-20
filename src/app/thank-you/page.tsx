@@ -4,6 +4,7 @@ import { SimpleLayout } from '@/components/SimpleLayout'
 
 export const metadata: Metadata = {
   title: 'You’re subscribed',
+  robots: { index: false, follow: true },
   description: 'Thanks for subscribing to my newsletter.',
 }
 

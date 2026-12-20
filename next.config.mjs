@@ -10,6 +10,14 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/:path*',
+        has: [
+          { type: 'host', value: 'hoc081098-portfolio-website\\.vercel\\.app' },
+        ],
+        destination: 'https://portfolio.hoc081098.dev/:path*',
+        permanent: true,
+      },
+      {
         source: '/series/from-kotlin-to-dotnet-backend',
         destination: '/series/from-domain-to-production',
         permanent: true,

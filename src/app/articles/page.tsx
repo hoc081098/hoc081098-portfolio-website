@@ -1,3 +1,4 @@
+import { pageAlternates } from '@/data/metadata'
 import { type Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRightIcon, BooksIcon } from '@phosphor-icons/react/ssr'
@@ -46,6 +47,7 @@ function ArticleTags({ tags }: { tags?: string[] }) {
 }
 
 export const metadata: Metadata = {
+  alternates: pageAlternates('/articles'),
   title: 'Articles',
   description:
     'Technical articles on mobile development, backend services, reactive programming, clean architecture, Kotlin, Flutter, iOS, and ASP.NET Core.',

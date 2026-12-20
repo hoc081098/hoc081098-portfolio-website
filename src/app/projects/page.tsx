@@ -1,9 +1,11 @@
+import { pageAlternates } from '@/data/metadata'
 import { type Metadata } from 'next'
 
 import { ProjectsCatalog } from '@/components/ProjectsCatalog'
 import { SimpleLayout } from '@/components/SimpleLayout'
 
 export const metadata: Metadata = {
+  alternates: pageAlternates('/projects'),
   title: 'Projects',
   description:
     'Selected open-source libraries, mobile and cross-platform applications, Android and Flutter architecture samples, and .NET backend systems by hoc081098.',

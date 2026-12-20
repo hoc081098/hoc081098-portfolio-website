@@ -1,4 +1,5 @@
 import { ArticleLayout } from '@/components/ArticleLayout'
+import { pageAlternates } from '@/data/metadata'
 import articleDiagram from './02.rich-domain-model-invariant-behavior-v2.png'
 
 export const article = {
@@ -14,6 +15,7 @@ export const article = {
 }
 
 export const metadata = {
+  alternates: pageAlternates('/articles/ddd-rich-domain-model-invariant-behavior'),
   title: article.title,
   description: article.description,
   keywords: article.tags,
