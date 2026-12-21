@@ -670,17 +670,57 @@ Local lint/build và 6/6 HTTP regression groups tiếp tục pass sau bản sử
 | Visible content | PASS, 86/86 normalized main/article text hashes match baseline production |
 | Regression suite | 5 pass, 0 fail, 1 skip (actual production alias test) |
 
-The local alias test passes with a Host header simulating the public Vercel hostname. The preview hostname continues
-to serve the application. The live production alias is routed to the existing production deployment, so it cannot be
-tested against the new application until the production release. Test the live alias with `SEO_TEST_ALIAS_ORIGIN` after
-release and verify its `Location` preserves the path and query. Preview authentication remains enabled.
+The local alias test passed with a Host header simulating the public Vercel hostname. During preview verification,
+the public alias was still routed to the previous production deployment. Live alias testing was deferred until the
+production release and is recorded below. Preview authentication remains enabled.
 
-### Remaining uncertainties and production gate
+### Production release verification
 
-- Production vẫn READY tại commit `35ba980` (đã xác minh qua Vercel và GitHub sau khi preview pass), chưa phát hành P1/P2.
-- F01/F02 đã sửa và kiểm chứng trên build mới. Sau production deployment, kiểm tra lại alias public HTTP 308, unknown
-  tag/series HTTP 404, 24 URL sitemap và toàn bộ RSS trên public host.
-- F03/F04/F05 đã triển khai và kiểm chứng. Cần theo dõi GSC để xác nhận Google đọc các directive và ngày cập nhật mới.
+Fast-forward merge `hoc/seo-indexing-fixes` vào `main`, từ `35ba980` đến `967058d`. Vercel Git integration
+triển khai production tự động. Đã xác minh deployment READY và custom/public Vercel domains được gán vào deployment mới.
+
+| Item | Result |
+| --- | --- |
+| Deployment | [`dpl_8WupDhioTFnT2ALmMNMQESHocwg7`](https://vercel.com/hoc081098s-projects/hoc081098-portfolio-website/8WupDhioTFnT2ALmMNMQESHocwg7), READY |
+| Application commit | `967058dec1a3a947f706172fce3451d1ffc0a21a` |
+| Verification time | 21/12/2026 UTC |
+| Custom domain | `https://portfolio.hoc081098.dev/`, HTTP 200 |
+| Production Vercel alias | HTTP 308 về custom domain cho root, article và feed, giữ nguyên path và query |
+| Sitemap/canonical/RSS alternate | PASS, 24 indexable URL trả 200, canonical đúng theo URL |
+| Lastmod | PASS, 16 article dates khớp MDX metadata, ngày static/listing/series thỏa assertions |
+| Tag và placeholder | PASS, 62 tag pages và 2 placeholder pages trả HTTP 200 với `noindex, follow`, vẫn có nội dung |
+| Unknown routes | PASS, unknown tag/series/article/root HTTP 404 |
+| Existing redirects | PASS, HTTP 308, giữ query |
+| Robots và RSS | PASS, `/feed.xml` HTTP 200 `application/xml`, đủ 16 article bodies và canonical links |
+| Visible content | PASS, 86/86 normalized main/article text hashes khớp production baseline trước sửa |
+| HTTP regression suite | PASS, 6/6 groups, 0 fail, 0 skip |
+
+Lệnh regression chạy trực tiếp trên production:
+
+```sh
+SEO_TEST_BASE_URL=https://portfolio.hoc081098.dev \
+  SEO_TEST_ALIAS_ORIGIN=https://hoc081098-portfolio-website.vercel.app pnpm test:seo
+```
+
+HTTP evidence của production alias sau phát hành:
+
+| Request path trên public Vercel hostname | Status | Location trên custom domain |
+| --- | ---: | --- |
+| `/` | 308 | `/` |
+| `/articles/clean-architecture-performance-complexity-tradeoffs` | 308 | `/articles/clean-architecture-performance-complexity-tradeoffs` |
+| `/feed.xml` | 308 | `/feed.xml` |
+
+Cả ba request giữ nguyên query `?utm_source=seo-test&value=one%20two&value=three`. Unknown tag và series đã được
+kiểm tra riêng bằng slug từ audit ban đầu, đều trả 404 với meta noindex. Production RSS hoạt động bình thường.
+
+### Remaining uncertainties and post-deployment follow-up
+
+- F01–F05 đã phát hành và kiểm chứng bằng HTTP production. Main page, bài viết, article/series index tiếp tục cho index,
+  tag pages vẫn dùng được như filter và placeholder/confirmation pages được loại khỏi indexing theo chủ đích.
+- Submit sitemap và request indexing trong Google Search Console được để lại cho ngày hôm sau theo yêu cầu chủ website.
+  Sau đó đối chiếu Google Index Inspection, Page Indexing và Crawl Stats với baseline ngày 14/12/2026.
+- Cần theo dõi GSC để xác nhận Google đọc canonical, noindex và lastmod mới. Các trạng thái Google-selected canonical,
+  actual crawl time và index coverage chưa được xác minh sau phát hành.
 - Các finding F06–F10 ngoài phạm vi P1/P2 tiếp tục giữ trong báo cáo. Nguyên nhân chính của 0 indexed vẫn chưa được
   xác định. Cần Page Indexing export theo URL, Google Index Inspection, Google-selected canonical và Crawl Stats.
 - Canonical, sitemap và noindex là các tín hiệu có thể kiểm tra trực tiếp. Kết quả Google indexing cần được đo sau khi
