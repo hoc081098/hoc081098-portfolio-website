@@ -650,5 +650,38 @@ self-fetch. Vercel Authentication yêu cầu cookie từ request hiện tại ch
 Đã sửa route RSS chuyển tiếp cookie cùng origin trong preview, xử lý rõ non-2xx và dùng private/no-store cache
 trên preview. [Vercel Deployment Protection](https://vercel.com/docs/deployment-protection).
 
-Local lint/build và 6/6 HTTP regression groups tiếp tục pass sau bản sửa RSS. Đang chờ kết quả preview mới.
-Production chưa nhận bản P1/P2.
+Local lint/build và 6/6 HTTP regression groups tiếp tục pass sau bản sửa RSS.
+
+### Final preview verification
+
+| Item | Result |
+| --- | --- |
+| Preview | [Vercel preview](https://hoc081098-portfolio-website-bemqcnsu7-hoc081098s-projects.vercel.app/) |
+| Deployment | `dpl_ScwU2TM5uXcY6nt3bH28WNpD8Fp8`, READY |
+| Application commit | `91b95327cc80633d0686d783a74cc70b570e8e08` |
+| Verification time | 21/12/2026 UTC |
+| Access protection | Anonymous request 302, authorized homepage 200 with `X-Robots-Tag: noindex` from Vercel |
+| Sitemap and metadata | PASS, 24 canonical pages, unique URL, RSS alternate preserved |
+| Lastmod | PASS, article dates match source and listing/static page dates pass assertions |
+| Tag and placeholder policy | PASS, 62 tag routes and 2 placeholder routes still return 200 with noindex |
+| Unknown routes | PASS, tag, series, article and unknown root path return 404 |
+| Legacy redirects | PASS, 308, query retained |
+| RSS | PASS, HTTP 200, 16 complete items and canonical links, `private, no-store` on preview |
+| Visible content | PASS, 86/86 normalized main/article text hashes match baseline production |
+| Regression suite | 5 pass, 0 fail, 1 skip (actual production alias test) |
+
+The local alias test passes with a Host header simulating the public Vercel hostname. The preview hostname continues
+to serve the application. The live production alias is routed to the existing production deployment, so it cannot be
+tested against the new application until the production release. Test the live alias with `SEO_TEST_ALIAS_ORIGIN` after
+release and verify its `Location` preserves the path and query. Preview authentication remains enabled.
+
+### Remaining uncertainties and production gate
+
+- Production vẫn READY tại commit `35ba980` (đã xác minh qua Vercel và GitHub sau khi preview pass), chưa phát hành P1/P2.
+- F01/F02 đã sửa và kiểm chứng trên build mới. Sau production deployment, kiểm tra lại alias public HTTP 308, unknown
+  tag/series HTTP 404, 24 URL sitemap và toàn bộ RSS trên public host.
+- F03/F04/F05 đã triển khai và kiểm chứng. Cần theo dõi GSC để xác nhận Google đọc các directive và ngày cập nhật mới.
+- Các finding F06–F10 ngoài phạm vi P1/P2 tiếp tục giữ trong báo cáo. Nguyên nhân chính của 0 indexed vẫn chưa được
+  xác định. Cần Page Indexing export theo URL, Google Index Inspection, Google-selected canonical và Crawl Stats.
+- Canonical, sitemap và noindex là các tín hiệu có thể kiểm tra trực tiếp. Kết quả Google indexing cần được đo sau khi
+  Google crawl và xử lý lại URL bằng dữ liệu GSC.
