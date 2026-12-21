@@ -636,7 +636,19 @@ SEO_TEST_BASE_URL=http://127.0.0.1:3187 pnpm test:seo
 - Alias đã được kiểm tra bằng HTTP Host header tại local (root, article, feed, query có khoảng trắng và duplicate key).
   Custom hostname và simulated preview hostname trả 200. Việc xác minh alias public thật cần thực hiện sau khi
   production nhận phiên bản đã kiểm tra.
+- Normalized main/article text hash khớp 86/86 trang production baseline. Chrome desktop và mobile đều kiểm tra thành
+  công tag navigation, direct heading URL và TOC link.
 
 ### Vercel preview status
 
-Đang chờ kết quả preview deployment trên nhánh riêng. Production chưa nhận bản P1/P2.
+Preview đầu tiên từ commit `26c00ac`, deployment `dpl_GHpuoWNVk5ttiubN9UQ98Lvv2t54`, READY. HTTP tests xác thực
+qua share link tạm được chủ website cho phép xác nhận 24 canonical/RSS alternates, lastmod, 62 tag noindex,
+placeholder noindex và unknown tag/series HTTP 404. Alias thật chỉ được kiểm tra sau production deployment.
+
+RSS `/feed.xml` trên preview trả 500. Runtime log ghi nhận assertion lỗi khi không tìm thấy article HTML trong lần
+self-fetch. Vercel Authentication yêu cầu cookie từ request hiện tại cho server-side fetch cùng origin.
+Đã sửa route RSS chuyển tiếp cookie cùng origin trong preview, xử lý rõ non-2xx và dùng private/no-store cache
+trên preview. [Vercel Deployment Protection](https://vercel.com/docs/deployment-protection).
+
+Local lint/build và 6/6 HTTP regression groups tiếp tục pass sau bản sửa RSS. Đang chờ kết quả preview mới.
+Production chưa nhận bản P1/P2.

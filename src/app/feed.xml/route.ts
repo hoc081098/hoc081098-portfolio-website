@@ -13,6 +13,12 @@ export async function GET(req: Request) {
     email: 'hoc081098@gmail.com',
   }
 
+  // A protected preview needs the visitor's authentication cookie on same-origin requests.
+  const isPreview = process.env.VERCEL_ENV === 'preview'
+  const headers = new Headers()
+  const cookie = req.headers.get('cookie')
+  if (isPreview && cookie) headers.set('cookie', cookie)
+
   let feed = new Feed({
     title: author.name,
     description:
@@ -36,7 +42,15 @@ export async function GET(req: Request) {
 
   for (let id of articleIds) {
     let url = String(new URL(`/articles/${id}`, req.url))
-    let html = await (await fetch(url)).text()
+    let response = await fetch(url, {
+      headers,
+      redirect: 'manual',
+      ...(isPreview && { cache: 'no-store' }),
+    })
+    if (!response.ok) {
+      throw new Error(`Unable to fetch article ${id}: HTTP ${response.status}`)
+    }
+    let html = await response.text()
     let $ = cheerio.load(html)
 
     let publicUrl = siteUrlFor(`/articles/${id}`)
@@ -67,7 +81,7 @@ export async function GET(req: Request) {
     status: 200,
     headers: {
       'content-type': 'application/xml',
-      'cache-control': 's-maxage=31556952',
+      'cache-control': isPreview ? 'private, no-store' : 's-maxage=31556952',
     },
   })
 }
